@@ -513,6 +513,25 @@ int avtab_read_item(struct avtab *a, void *fp, struct policydb *pol,
 			printk(KERN_ERR "SELinux: avtab: truncated entry\n");
 			return rc;
 		}
+		/*
+		 * Android 17+ policies carry netlink message xperms
+		 * (AVTAB_XPERMS_NLMSG) even at policy version 30. This kernel
+		 * cannot enforce them: read the entry in full and drop it, so the
+		 * M compat path below does not mistake the type for a driver
+		 * byte and misalign the rest of the avtab.
+		 */
+		if (!avtab_android_m_compat && !android_m_compat_optype &&
+		    xperms.specified == AVTAB_XPERMS_NLMSG) {
+			rc = next_entry(&xperms.driver, fp, sizeof(u8));
+			if (!rc)
+				rc = next_entry(buf32, fp, sizeof(u32) *
+						ARRAY_SIZE(xperms.perms.p));
+			if (rc) {
+				printk(KERN_ERR "SELinux: avtab: truncated entry\n");
+				return rc;
+			}
+			return 0;
+		}
 		if (avtab_android_m_compat ||
 			    ((xperms.specified != AVTAB_XPERMS_IOCTLFUNCTION) &&
 			    (xperms.specified != AVTAB_XPERMS_IOCTLDRIVER) &&
