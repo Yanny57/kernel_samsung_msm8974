@@ -20,4 +20,10 @@ case $SRCARCH in
 	sparc)          BCJ=--sparc ;;
 esac
 
+# Android's prebuilt xz is built without BCJ filters; the BCJ filter is
+# optional for the in-kernel decompressor, so drop it if unsupported.
+if [ -n "$BCJ" ] && ! echo | xz $BCJ >/dev/null 2>&1; then
+	BCJ=
+fi
+
 exec xz --check=crc32 $BCJ --lzma2=$LZMA2OPTS,dict=32MiB

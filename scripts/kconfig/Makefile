@@ -76,7 +76,7 @@ PHONY += allnoconfig allyesconfig allmodconfig alldefconfig randconfig
 allnoconfig allyesconfig allmodconfig alldefconfig randconfig: $(obj)/conf
 	$< --$@ $(Kconfig)
 
-PHONY += listnewconfig oldnoconfig savedefconfig defconfig
+PHONY += listnewconfig oldnoconfig olddefconfig savedefconfig defconfig
 
 ifneq ($(VARIANT_DEFCONFIG),)
 export KCONFIG_VARIANT := arch/$(SRCARCH)/configs/$(VARIANT_DEFCONFIG)
@@ -101,6 +101,10 @@ endif
 
 listnewconfig oldnoconfig: $(obj)/conf
 	$< --$@ $(Kconfig)
+
+# olddefconfig (3.7+ name) == 3.4 oldnoconfig, which sets new symbols to their defaults
+olddefconfig: $(obj)/conf
+	$< --oldnoconfig $(Kconfig)
 
 savedefconfig: $(obj)/conf
 	$< --$@=defconfig $(Kconfig)
